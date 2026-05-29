@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>SPK Pemilihan Kandidat</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2c2c54);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #ffd369;
+      letter-spacing: 2px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: rgba(255,255,255,0.05);
+      padding: 20px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .btn-add {
+      background: #00adb5;
+      color: white;
+    }
+
+    .btn-add:hover { background: #019ca3; }
+
+    .btn-hitung {
+      background: #ffd369;
+      color: black;
+    }
+
+    .btn-hitung:hover { background: #e6be50; }
+
+    /* Bobot section */
+    .bobot-section {
+      background: rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .bobot-section h3 {
+      color: #ffd369;
+      margin-bottom: 12px;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .bobot-grid {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .bobot-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bobot-item label {
+      font-size: 12px;
+      color: #ccc;
+    }
+
+    .bobot-item input {
+      width: 80px;
+      padding: 6px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      transition: 0.2s;
+    }
+
+    .bobot-item input:focus {
+      outline: none;
+      border-color: #ffd369;
+    }
+
+    .total-bobot {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    .total-bobot span {
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .valid   { color: #00ffab; }
+    .invalid { color: #ff4d6d; }
+
+    .error-msg {
+      display: none;
+      background: rgba(255,77,109,0.2);
+      border: 1px solid #ff4d6d;
+      color: #ff4d6d;
+      padding: 8px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    th {
+      background: #ffd369;
+      color: black;
+      padding: 10px;
+    }
+
+    td {
+      padding: 10px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 80%;
+      padding: 5px;
+      border-radius: 5px;
+      border: none;
+      text-align: center;
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+
+    tr:hover td { background: rgba(255,255,255,0.2); }
+
+    .best {
+      background: #00ffab !important;
+      color: black;
+      font-weight: bold;
+    }
+
+    .best td { background: #00ffab !important; color: black; }
+
+    .btn-delete {
+      background: rgba(255,77,109,0.3);
+      color: #ff4d6d;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-delete:hover { background: #ff4d6d; color: white; }
+  </style>
+</head>
+<body>
+
+<h1>SPK Pemilihan Kandidat</h1>
+
+<div class="container">
+
+  <!-- Bobot -->
+  <div class="bobot-section">
+    <h3>⚖️ Bobot Kriteria</h3>
+    <div class="bobot-grid">
+      <div class="bobot-item">
+        <label>Skill</label>
+        <input type="number" id="b-skill" value="0.42" min="0" max="1" step="0.01" oninput="updateTotal()">
+      </div>
+      <div class="bobot-item">
+        <label>Pengalaman</label>
+        <input type="number" id="b-pengalaman" value="0.35" min="0" max="1" step="0.01" oninput="updateTotal()">
+      </div>
+      <div class="bobot-item">
+        <label>Attitude</label>
+        <input type="number" id="b-attitude" value="0.23" min="0" max="1" step="0.01" oninput="updateTotal()">
+      </div>
+    </div>
+    <div class="total-bobot">
+      Total Bobot: <span id="total-bobot" class="valid">1.00</span>
+      <span id="total-info" style="color:#00ffab"> ✓ Valid</span>
+    </div>
+  </div>
+
+  <div class="error-msg" id="error-msg"></div>
+
+  <button class="btn-add" onclick="tambahKandidat()">+ Tambah Kandidat</button>
+  <button class="btn-hitung" onclick="hitung()">Hitung Ranking</button>
+
+  <table id="tabel">
+    <tr>
+      <th>Nama</th>
+      <th>Skill</th>
+      <th>Pengalaman</th>
+      <th>Attitude</th>
+      <th>Nilai</th>
+      <th>Hapus</th>
+    </tr>
+  </table>
+
+</div>
+
+<script>
+  let rowCount = 0;
+
+  function updateTotal() {
+    const s = parseFloat(document.getElementById('b-skill').value) || 0;
+    const p = parseFloat(document.getElementById('b-pengalaman').value) || 0;
+    const a = parseFloat(document.getElementById('b-attitude').value) || 0;
+    const total = s + p + a;
+    const el = document.getElementById('total-bobot');
+    const info = document.getElementById('total-info');
+    el.textContent = total.toFixed(2);
+    if (Math.abs(total - 1.0) < 0.001) {
+      el.className = 'valid';
+      info.textContent = ' ✓ Valid';
+      info.style.color = '#00ffab';
+    } else {
+      el.className = 'invalid';
+      info.textContent = ' ✗ Harus = 1.00';
+      info.style.color = '#ff4d6d';
+    }
+  }
+
+  function tambahKandidat() {
+    rowCount++;
+    const tabel = document.getElementById("tabel");
+    const row = tabel.insertRow();
+    row.id = 'row-' + rowCount;
+    row.innerHTML = `
+      <td><input type="text" placeholder="Nama"></td>
+      <td><input type="number" min="0" max="100" placeholder="0"></td>
+      <td><input type="number" min="0" max="100" placeholder="0"></td>
+      <td><input type="number" min="0" max="100" placeholder="0"></td>
+      <td>-</td>
+      <td><button class="btn-delete" onclick="hapus('row-${rowCount}')">✕</button></td>
+    `;
+  }
+
+  function hapus(id) {
+    document.getElementById(id)?.remove();
+  }
+
+  async function hitung() {
+    const errorEl = document.getElementById('error-msg');
+    errorEl.style.display = 'none';
+
+    const s = parseFloat(document.getElementById('b-skill').value) || 0;
+    const p = parseFloat(document.getElementById('b-pengalaman').value) || 0;
+    const a = parseFloat(document.getElementById('b-attitude').value) || 0;
+    const total = s + p + a;
+
+    if (Math.abs(total - 1.0) > 0.001) {
+      errorEl.textContent = `Total bobot harus 1.00, sekarang ${total.toFixed(2)}`;
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    const tabel = document.getElementById("tabel");
+    const kandidat = [];
+
+    for (let i = 1; i < tabel.rows.length; i++) {
+      const row = tabel.rows[i];
+      const nama = row.cells[0].children[0].value.trim();
+      if (!nama) {
+        errorEl.textContent = 'Semua nama kandidat harus diisi!';
+        errorEl.style.display = 'block';
+        return;
+      }
+      kandidat.push({
+        nama,
+        skill:      parseFloat(row.cells[1].children[0].value) || 0,
+        pengalaman: parseFloat(row.cells[2].children[0].value) || 0,
+        attitude:   parseFloat(row.cells[3].children[0].value) || 0,
+      });
+    }
+
+    if (kandidat.length === 0) {
+      errorEl.textContent = 'Tambahkan minimal 1 kandidat!';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    try {
+      const res = await fetch('/hitung', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kandidat, bobot: { skill: s, pengalaman: p, attitude: a } })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        errorEl.textContent = data.error || 'Terjadi kesalahan.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Tampilkan hasil
+      for (let i = 1; i < tabel.rows.length; i++) {
+        const row = tabel.rows[i];
+        const nama = row.cells[0].children[0].value.trim();
+        const found = data.hasil.find(h => h.nama === nama);
+        if (found) {
+          row.cells[4].innerText = found.nilai;
+          row.classList.remove('best');
+        }
+      }
+
+      // Highlight yang terbaik
+      const best = data.hasil[0];
+      for (let i = 1; i < tabel.rows.length; i++) {
+        const row = tabel.rows[i];
+        const nama = row.cells[0].children[0].value.trim();
+        if (nama === best.nama) {
+          row.classList.add('best');
+        }
+      }
+
+    } catch (e) {
+      errorEl.textContent = 'Gagal menghubungi server. Pastikan python app.py sudah berjalan.';
+      errorEl.style.display = 'block';
+    }
+  }
+</script>
+
+</body>
+</html>
